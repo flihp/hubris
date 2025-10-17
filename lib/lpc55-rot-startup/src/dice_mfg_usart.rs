@@ -7,8 +7,8 @@ use core::ops::{Deref, DerefMut};
 use drv_lpc55_flash::{Flash, BYTES_PER_FLASH_PAGE};
 use hubpack::SerializedSize;
 use lib_dice::{
-    CertSerialNumber, DiceMfg, IntermediateCert, PersistIdCert, PersistIdSeed,
-    PlatformId, SeedBuf, SerialMfg,
+    DiceMfg, IntermediateCert, PersistIdCert, PersistIdSeed, PlatformId,
+    SeedBuf, SerialMfg,
 };
 use lib_lpc55_usart::Usart;
 use lpc55_pac::Peripherals;
@@ -214,7 +214,6 @@ fn gen_artifacts_from_mfg(
     dice_state.to_flash(flash).unwrap();
 
     MfgResult {
-        cert_serial_number: Default::default(),
         platform_id: dice_state.platform_id,
         persistid_keypair: id_keypair,
         persistid_cert: dice_state.persistid_cert,
@@ -248,7 +247,6 @@ fn gen_artifacts_from_flash(peripherals: &Peripherals) -> MfgResult {
     let id_keypair = Keypair::from(id_seed.as_bytes());
 
     MfgResult {
-        cert_serial_number: CertSerialNumber::default(),
         platform_id: dice_state.platform_id,
         persistid_keypair: id_keypair,
         persistid_cert: dice_state.persistid_cert,

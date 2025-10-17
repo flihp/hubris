@@ -25,7 +25,6 @@ pub const KEY_INDEX: u32 = 1;
 
 /// Data we get back from the manufacturing process.
 pub struct MfgResult {
-    pub cert_serial_number: CertSerialNumber,
     pub platform_id: PlatformId,
     pub persistid_keypair: Keypair,
     pub persistid_cert: PersistIdCert,
@@ -65,7 +64,7 @@ fn gen_mfg_artifacts_self(
     let puf = Puf::new(&peripherals.PUF);
 
     // Create key code for an ed25519 seed using the PUF. We use this seed
-    // to generate a key used as an identity that is independent from the
+    // to generate a key used as an identity that is used as the root of the
     // DICE measured boot.
     let mut keycode = Zeroizing::new([0u32; KEYCODE_LEN]);
     if !puf.generate_keycode(KEY_INDEX, SEED_LEN, keycode.deref_mut()) {
@@ -73,7 +72,7 @@ fn gen_mfg_artifacts_self(
     }
     let keycode = keycode;
 
-    // get keycode from DICE MFG flash region
+    // get key derived from keycode from the puf
     let mut seed = [0u8; SEED_LEN];
     if !puf.get_key(keycode.deref(), &mut seed) {
         // failure to get this key isn't recoverable
@@ -93,11 +92,9 @@ fn gen_mfg_artifacts_self(
 
     let mfg_state = SelfMfg::new(&id_keypair).run();
 
-    // Return new CertSerialNumber and platform serial number to caller.
-    // These are used to fill in the templates for certs signed by the
-    // DeviceId.
+    // Return platform manufacturing data. These are used to fill in the
+    // templates for descendent certs.
     MfgResult {
-        cert_serial_number: Default::default(),
         platform_id: mfg_state.platform_id,
         persistid_keypair: id_keypair,
         persistid_cert: mfg_state.persistid_cert,
@@ -110,7 +107,6 @@ fn gen_mfg_artifacts_self(
 /// parameters and haded off to Hubris through the Handoff type.
 fn gen_deviceid_artifacts(
     cdi: &Cdi,
-    cert_serial_number: &mut CertSerialNumber,
     platform_id: &PlatformId,
     persistid_keypair: Keypair,
     persistid_cert: PersistIdCert,
@@ -122,7 +118,7 @@ fn gen_deviceid_artifacts(
     let deviceid_keypair = Keypair::from(devid_okm.as_bytes());
 
     let deviceid_cert = DeviceIdCertBuilder::new(
-        &cert_serial_number.next_num(),
+        &mut CertSerialNumber::default(),
         platform_id,
         &deviceid_keypair.public,
     )
@@ -227,11 +223,10 @@ pub fn run(
         None => return,
     };
 
-    let mut mfg_data = gen_mfg_artifacts(peripherals, flash);
+    let mfg_data = gen_mfg_artifacts(peripherals, flash);
 
     let deviceid_keypair = gen_deviceid_artifacts(
         &cdi,
-        &mut mfg_data.cert_serial_number,
         &mfg_data.platform_id,
         mfg_data.persistid_keypair,
         mfg_data.persistid_cert,
@@ -252,9 +247,11 @@ pub fn run(
     // create CDI for layer 1 (L1) firmware (the hubris image we're booting)
     let cdi_l1 = CdiL1::new(&cdi, fwid);
 
+    let mut cert_serial_number = CertSerialNumber::default();
+
     gen_alias_artifacts(
         &cdi_l1,
-        &mut mfg_data.cert_serial_number,
+        &mut cert_serial_number,
         &deviceid_keypair,
         fwid,
         handoff,
@@ -262,7 +259,7 @@ pub fn run(
 
     gen_spmeasure_artifacts(
         &cdi_l1,
-        &mut mfg_data.cert_serial_number,
+        &mut cert_serial_number,
         &deviceid_keypair,
         fwid,
         handoff,
