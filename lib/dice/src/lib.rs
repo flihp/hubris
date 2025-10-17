@@ -182,10 +182,6 @@ impl DeviceIdOkm {
 pub struct CertSerialNumber(u8);
 
 impl CertSerialNumber {
-    pub fn new(csn: u8) -> Self {
-        Self(csn)
-    }
-
     pub fn next_num(&mut self) -> Self {
         let next = Self(self.0);
         self.0 += 1;

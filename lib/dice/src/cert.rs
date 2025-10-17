@@ -41,11 +41,6 @@ pub trait Cert: IntoBytes + Immutable {
 
     const SERIAL_NUMBER_RANGE: Range<usize>;
 
-    fn get_serial_number(&self) -> CertSerialNumber {
-        let csn: [u8; 1] = self.get_range(Self::SERIAL_NUMBER_RANGE);
-        CertSerialNumber::new(csn[0])
-    }
-
     const PUB_RANGE: Range<usize>;
 
     fn get_pub(&self) -> &[u8] {
