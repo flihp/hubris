@@ -24,10 +24,8 @@ mod persistid_csr_tmpl;
 mod spmeasure_cert_tmpl;
 mod trust_quorum_dhe_cert_tmpl;
 
-// TODO: Start CertSerialNumber from > 0. RFD 5280 4.1.2.2: must be positive
-// integer (does not include 0).
 #[repr(C)]
-#[derive(IntoBytes, Immutable, KnownLayout, Default)]
+#[derive(IntoBytes, Immutable, KnownLayout)]
 pub struct CertSerialNumber(u8);
 
 impl CertSerialNumber {
@@ -40,6 +38,12 @@ impl CertSerialNumber {
         self.0 += 1;
 
         next
+    }
+}
+
+impl Default for CertSerialNumber {
+    fn default() -> Self {
+        Self(1)
     }
 }
 
