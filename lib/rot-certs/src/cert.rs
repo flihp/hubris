@@ -171,15 +171,12 @@ pub trait FwidCertBuilder: CertBuilder {
 pub struct PersistIdSelfCertBuilder([u8; persistid_cert_tmpl::SIZE]);
 
 impl PersistIdSelfCertBuilder {
-    pub fn new(
-        cert_sn: &CertSerialNumber,
-        pid: &PlatformId,
-        public_key: &PublicKey,
-    ) -> Self {
+    pub fn new(pid: &PlatformId, public_key: &PublicKey) -> Self {
         Self(persistid_cert_tmpl::CERT_TMPL)
             .set_issuer_cn(pid)
             .set_subject_cn(pid)
-            .set_serial_number(cert_sn)
+            // TODO: this can be a static value until we update the templates
+            .set_serial_number(&CertSerialNumber::default())
             .set_pub(public_key.as_bytes())
     }
 

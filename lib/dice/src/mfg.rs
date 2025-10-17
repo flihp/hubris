@@ -10,7 +10,7 @@ use dice_mfg_msgs::{
 use lib_lpc55_usart::{Read, Usart, Write};
 use lpc55_pac::SYSCON;
 use rot_certs::{
-    CertSerialNumber, IntermediateCert, PersistIdCert, PersistIdCsrBuilder,
+    IntermediateCert, PersistIdCert, PersistIdCsrBuilder,
     PersistIdSelfCertBuilder,
 };
 use salty::{constants::SECRETKEY_SEED_LENGTH, signature::Keypair};
@@ -43,14 +43,6 @@ impl SeedBuf for PersistIdSeed {
 
 // data returned to caller by MFG
 pub struct DiceMfgState {
-    // TODO: The CertSerialNumber here represents the serial number for the
-    // PersistId CA. If this cert is signed by the manufacturing line it will
-    // be given a serial number by the mfg CA. Certs then issued by PersistId
-    // can start from cert serial number 0.
-    // When PersistId cert is self signed it's serial number will be 0 and the
-    // DeviceId cert that it issues will have a cert serial number of 1.
-    // This field tracks this state.
-    pub cert_serial_number: CertSerialNumber,
     pub platform_id: PlatformId,
     pub persistid_cert: PersistIdCert,
     pub intermediate_cert: Option<IntermediateCert>,
@@ -72,20 +64,15 @@ impl<'a> SelfMfg<'a> {
 
 impl DiceMfg for SelfMfg<'_> {
     fn run(self) -> DiceMfgState {
-        let mut cert_sn: CertSerialNumber = Default::default();
         let platform_id =
             PlatformId::try_from("0XV2:012-3456789:ABC:DEFGHJKLMNP")
                 .unwrap_lite();
 
-        let persistid_cert = PersistIdSelfCertBuilder::new(
-            &cert_sn.next_num(),
-            &platform_id,
-            &self.keypair.public,
-        )
-        .sign(self.keypair);
+        let persistid_cert =
+            PersistIdSelfCertBuilder::new(&platform_id, &self.keypair.public)
+                .sign(self.keypair);
 
         DiceMfgState {
-            cert_serial_number: cert_sn,
             platform_id,
             // TODO: static assert deviceid_cert size < SizedBuf max
             persistid_cert,
@@ -380,7 +367,6 @@ impl DiceMfg for SerialMfg<'_> {
         flush_all(&mut self.usart);
 
         DiceMfgState {
-            cert_serial_number: Default::default(),
             platform_id: self.platform_id.unwrap_lite(),
             persistid_cert: self.persistid_cert.unwrap(),
             intermediate_cert: Some(self.intermediate_cert.unwrap()),
