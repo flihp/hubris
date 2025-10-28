@@ -185,7 +185,7 @@ dependencies = [
 [[package]]
 name = "attest-data"
 version = "0.4.0"
-source = "git+https://github.com/oxidecomputer/dice-util#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=a0811d06c75c757a6e12c91ed6ea81fde137ba43#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
 dependencies = [
  "hubpack",
  "salty",
@@ -970,7 +970,7 @@ dependencies = [
 [[package]]
 name = "dice-mfg-msgs"
 version = "0.2.1"
-source = "git+https://github.com/oxidecomputer/dice-util#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=a0811d06c75c757a6e12c91ed6ea81fde137ba43#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
 dependencies = [
  "corncobs",
  "hubpack",
