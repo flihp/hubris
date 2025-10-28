@@ -184,9 +184,10 @@ dependencies = [
 
 [[package]]
 name = "attest-data"
-version = "0.4.0"
-source = "git+https://github.com/oxidecomputer/dice-util?rev=a0811d06c75c757a6e12c91ed6ea81fde137ba43#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
+version = "0.5.0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=89a803d406c27303cf128b8202fa176c48ac1b44#89a803d406c27303cf128b8202fa176c48ac1b44"
 dependencies = [
+ "const-oid",
  "hubpack",
  "salty",
  "serde",
@@ -969,14 +970,24 @@ dependencies = [
 
 [[package]]
 name = "dice-mfg-msgs"
-version = "0.2.1"
-source = "git+https://github.com/oxidecomputer/dice-util?rev=a0811d06c75c757a6e12c91ed6ea81fde137ba43#a0811d06c75c757a6e12c91ed6ea81fde137ba43"
+version = "0.3.0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=89a803d406c27303cf128b8202fa176c48ac1b44#89a803d406c27303cf128b8202fa176c48ac1b44"
 dependencies = [
  "corncobs",
+ "dice-util-barcode",
  "hubpack",
  "serde",
  "serde-big-array 0.5.1",
- "zerocopy 0.7.32",
+ "thiserror 2.0.17",
+ "zerocopy 0.8.27",
+]
+
+[[package]]
+name = "dice-util-barcode"
+version = "0.1.0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=89a803d406c27303cf128b8202fa176c48ac1b44#89a803d406c27303cf128b8202fa176c48ac1b44"
+dependencies = [
+ "thiserror 2.0.17",
 ]
 
 [[package]]
@@ -3322,7 +3333,7 @@ dependencies = [
  "object",
  "path-slash",
  "rsa",
- "thiserror",
+ "thiserror 1.0.64",
  "tlvc",
  "tlvc-text",
  "toml 0.7.2",
@@ -3486,9 +3497,12 @@ dependencies = [
 
 [[package]]
 name = "keccak"
-version = "0.1.2"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9b7d56ba4a8344d6be9729995e6b06f928af29998cdf79fe390cbf6b1fee838"
+checksum = "ecc2af9a1119c51f12a14607e783cb977bde58bc069ff0c3da1095e635d70654"
+dependencies = [
+ "cpufeatures",
+]
 
 [[package]]
 name = "kern"
@@ -3770,7 +3784,7 @@ dependencies = [
  "serde",
  "serde-hex",
  "sha2",
- "thiserror",
+ "thiserror 1.0.64",
  "x509-cert",
  "zerocopy 0.6.6",
 ]
@@ -4973,9 +4987,9 @@ dependencies = [
 
 [[package]]
 name = "sha3"
-version = "0.10.2"
+version = "0.10.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a31480366ec990f395a61b7c08122d99bd40544fdb5abcfc1b06bb29994312c"
+checksum = "75872d278a8f37ef87fa0ddbda7802605cb18344497949862c0d4dcb291eba60"
 dependencies = [
  "digest",
  "keccak",
@@ -6445,7 +6459,16 @@ version = "1.0.64"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d50af8abc119fb8bb6dbabcfa89656f46f84aa0ac7688088608076ad2b459a84"
 dependencies = [
- "thiserror-impl",
+ "thiserror-impl 1.0.64",
+]
+
+[[package]]
+name = "thiserror"
+version = "2.0.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f63587ca0f12b72a0600bcba1d40081f830876000bb46dd2337a3051618f4fc8"
+dependencies = [
+ "thiserror-impl 2.0.17",
 ]
 
 [[package]]
@@ -6453,6 +6476,17 @@ name = "thiserror-impl"
 version = "1.0.64"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "08904e7672f5eb876eaaf87e0ce17857500934f4981c4a0ab2b4aa98baac7fc3"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.98",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ff15c8ecd7de3849db632e14d18d2571fa09dfc5ed93479bc4485c7a517c913"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -7189,16 +7223,6 @@ dependencies = [
 
 [[package]]
 name = "zerocopy"
-version = "0.7.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "74d4d3961e53fa4c9a25a8637fc2bfaf2595b3d3ae34875568a5cf64787716be"
-dependencies = [
- "byteorder",
- "zerocopy-derive 0.7.32",
-]
-
-[[package]]
-name = "zerocopy"
 version = "0.8.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0894878a5fa3edfd6da3f88c4805f4c8558e2b996227a3d864f47fe11e38282c"
@@ -7211,17 +7235,6 @@ name = "zerocopy-derive"
 version = "0.6.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "125139de3f6b9d625c39e2efdd73d41bdac468ccd556556440e322be0e1bbd91"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.98",
-]
-
-[[package]]
-name = "zerocopy-derive"
-version = "0.7.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ce1b18ccd8e73a9321186f97e46f9f04b778851177567b1975109d26a08d2a6"
 dependencies = [
  "proc-macro2",
  "quote",
