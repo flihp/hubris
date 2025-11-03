@@ -185,7 +185,7 @@ dependencies = [
 [[package]]
 name = "attest-data"
 version = "0.5.0"
-source = "git+https://github.com/oxidecomputer/dice-util?rev=a157fc75a3a28f45c58b4053b44aa49e8a42fdf0#a157fc75a3a28f45c58b4053b44aa49e8a42fdf0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=f3007a28269ee1750d10c4971fcd449a3d9989fd#f3007a28269ee1750d10c4971fcd449a3d9989fd"
 dependencies = [
  "const-oid",
  "hubpack",
@@ -971,7 +971,7 @@ dependencies = [
 [[package]]
 name = "dice-mfg-msgs"
 version = "0.3.0"
-source = "git+https://github.com/oxidecomputer/dice-util?rev=a157fc75a3a28f45c58b4053b44aa49e8a42fdf0#a157fc75a3a28f45c58b4053b44aa49e8a42fdf0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=f3007a28269ee1750d10c4971fcd449a3d9989fd#f3007a28269ee1750d10c4971fcd449a3d9989fd"
 dependencies = [
  "corncobs",
  "dice-util-barcode",
@@ -985,8 +985,9 @@ dependencies = [
 [[package]]
 name = "dice-util-barcode"
 version = "0.1.0"
-source = "git+https://github.com/oxidecomputer/dice-util?rev=a157fc75a3a28f45c58b4053b44aa49e8a42fdf0#a157fc75a3a28f45c58b4053b44aa49e8a42fdf0"
+source = "git+https://github.com/oxidecomputer/dice-util?rev=f3007a28269ee1750d10c4971fcd449a3d9989fd#f3007a28269ee1750d10c4971fcd449a3d9989fd"
 dependencies = [
+ "cfg-if",
  "thiserror 2.0.17",
 ]
 

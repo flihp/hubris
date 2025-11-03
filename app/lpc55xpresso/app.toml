@@ -9,7 +9,7 @@ fwid = true
 [kernel]
 name = "lpc55xpresso"
 features = ["dump", "dice-mfg"]
-requires = {flash = 67900, ram = 4096}
+requires = {flash = 67300, ram = 4096}
 
 [caboose]
 region = "flash"
