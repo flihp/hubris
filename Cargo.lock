@@ -4611,6 +4611,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rot-certs"
+version = "0.1.0"
+dependencies = [
+ "dice-mfg-msgs",
+ "hubpack",
+ "salty",
+ "serde",
+ "serde-big-array 0.4.1",
+ "static_assertions",
+ "unwrap-lite",
+ "zerocopy 0.8.27",
+]
+
+[[package]]
 name = "rsa"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
