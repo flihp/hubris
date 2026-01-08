@@ -18,25 +18,12 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 // re-export useful types from dice-mfg-msgs making them part of our API
 pub use dice_mfg_msgs::{PlatformId, SizedBlob};
 
-mod cert;
-pub use crate::cert::{
-    AliasCert, AliasCertBuilder, Cert, CertError, DeviceIdCert,
-    DeviceIdCertBuilder, FwidCert, PersistIdSelfCertBuilder, SpMeasureCert,
-    SpMeasureCertBuilder, TrustQuorumDheCert, TrustQuorumDheCertBuilder,
-};
-mod csr;
-pub use crate::csr::{PersistIdCsr, PersistIdCsrBuilder};
-mod alias_cert_tmpl;
-mod deviceid_cert_tmpl;
-mod handoff;
 mod mfg;
-mod persistid_cert_tmpl;
-mod persistid_csr_tmpl;
 pub use crate::mfg::{
     DiceMfg, DiceMfgState, PersistIdSeed, SelfMfg, SerialMfg,
 };
-mod spmeasure_cert_tmpl;
-mod trust_quorum_dhe_cert_tmpl;
+
+mod handoff;
 pub use crate::handoff::{AliasData, CertData, RngData, SpMeasureData};
 
 pub const SEED_LENGTH: usize = SECRETKEY_SEED_LENGTH;
@@ -177,25 +164,6 @@ impl DeviceIdOkm {
     }
 }
 
-// TODO: Start CertSerialNumber from > 0. RFD 5280 4.1.2.2: must be positive
-// integer (does not include 0).
-#[repr(C)]
-#[derive(IntoBytes, Immutable, KnownLayout, Default)]
-pub struct CertSerialNumber(u8);
-
-impl CertSerialNumber {
-    pub fn new(csn: u8) -> Self {
-        Self(csn)
-    }
-
-    pub fn next_num(&mut self) -> Self {
-        let next = Self(self.0);
-        self.0 += 1;
-
-        next
-    }
-}
-
 /// CdiL1 is a type that represents the compound device identifier (CDI) for
 /// the layer 1 (L1) software. The CdiL1 value is constructed from Cdi and the
 /// TCB component identifier (TCI) representing the layer 1 software.
@@ -293,9 +261,3 @@ impl RngSeed {
         Self(okm_from_seed_no_extract(cdi, "entropy".as_bytes()))
     }
 }
-
-#[derive(Deserialize, Serialize, SerializedSize)]
-pub struct PersistIdCert(pub SizedBlob);
-
-#[derive(Deserialize, Serialize, SerializedSize)]
-pub struct IntermediateCert(pub SizedBlob);

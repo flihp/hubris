@@ -1,0 +1,23 @@
+[package]
+name = "rot-certs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dice-mfg-msgs.workspace = true
+hubpack = { workspace = true }
+salty = { workspace = true }
+serde = { workspace = true }
+serde-big-array = { workspace = true }
+static_assertions = { workspace = true }
+zerocopy = { workspace = true, features = ["derive"] }
+
+unwrap-lite = { path = "../unwrap-lite" }
+
+[lib]
+test = false
+doctest = false
+bench = false
+
+[lints]
+workspace = true
