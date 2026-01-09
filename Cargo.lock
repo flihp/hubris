@@ -3641,6 +3641,7 @@ dependencies = [
  "lib-lpc55-usart",
  "lpc55-pac",
  "nb 1.0.0",
+ "rot-certs",
  "salty",
  "serde",
  "serde-big-array 0.4.1",
@@ -3650,7 +3651,6 @@ dependencies = [
  "unwrap-lite",
  "vcell",
  "zerocopy 0.8.27",
- "zerocopy-derive 0.8.27",
  "zeroize",
 ]
 

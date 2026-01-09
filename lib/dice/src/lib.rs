@@ -12,7 +12,6 @@ use salty::constants::SECRETKEY_SEED_LENGTH;
 use serde::{Deserialize, Serialize};
 use sha3::Sha3_256;
 use vcell::VolatileCell;
-use zerocopy::{Immutable, IntoBytes, KnownLayout};
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
 // re-export useful types from dice-mfg-msgs making them part of our API

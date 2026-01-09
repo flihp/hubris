@@ -2,13 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use crate::{
-    AliasCert, AliasOkm, DeviceIdCert, IntermediateCert, PersistIdCert,
-    RngSeed, SpMeasureCert, SpMeasureOkm, TrustQuorumDheCert,
-    TrustQuorumDheOkm,
-};
+use crate::{AliasOkm, RngSeed, SpMeasureOkm, TrustQuorumDheOkm};
 use core::ops::Range;
 use hubpack::SerializedSize;
+use rot_certs::{
+    AliasCert, DeviceIdCert, IntermediateCert, PersistIdCert, SpMeasureCert,
+    TrustQuorumDheCert,
+};
 use serde::{Deserialize, Serialize};
 use stage0_handoff::DICE_RANGE as MEM_RANGE;
 use stage0_handoff::{fits_in_ram, HandoffData};

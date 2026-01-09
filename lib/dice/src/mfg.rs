@@ -2,16 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use crate::{
-    cert::PersistIdSelfCertBuilder, csr::PersistIdCsrBuilder, CertSerialNumber,
-    IntermediateCert, PersistIdCert, SeedBuf,
-};
+use crate::SeedBuf;
 use core::mem::size_of;
 use dice_mfg_msgs::{
     KeySlotStatus, MessageHash, MfgMessage, PlatformId, SizedBlob,
 };
 use lib_lpc55_usart::{Read, Usart, Write};
 use lpc55_pac::SYSCON;
+use rot_certs::{
+    CertSerialNumber, IntermediateCert, PersistIdCert, PersistIdCsrBuilder,
+    PersistIdSelfCertBuilder,
+};
 use salty::{constants::SECRETKEY_SEED_LENGTH, signature::Keypair};
 use sha3::{digest::FixedOutputReset, Digest, Sha3_256};
 use unwrap_lite::UnwrapLite;
