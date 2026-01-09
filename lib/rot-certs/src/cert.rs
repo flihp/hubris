@@ -4,8 +4,7 @@
 
 use crate::{
     alias_cert_tmpl, deviceid_cert_tmpl, persistid_cert_tmpl,
-    spmeasure_cert_tmpl, trust_quorum_dhe_cert_tmpl, CertSerialNumber,
-    PersistIdCert,
+    spmeasure_cert_tmpl, trust_quorum_dhe_cert_tmpl, PersistIdCert,
 };
 use core::ops::Range;
 use dice_mfg_msgs::{PlatformId, SizedBlob, PLATFORM_ID_MAX_LEN};
@@ -38,8 +37,6 @@ pub trait Cert: IntoBytes + Immutable {
     {
         self.as_bytes()[r].try_into().unwrap_lite()
     }
-
-    const SERIAL_NUMBER_RANGE: Range<usize>;
 
     const PUB_RANGE: Range<usize>;
 
@@ -78,15 +75,6 @@ pub trait CertBuilder: IntoBytes + FromBytes {
         self.as_mut_bytes()[r].copy_from_slice(t.as_bytes());
 
         self
-    }
-
-    const SERIAL_NUMBER_RANGE: Range<usize>;
-
-    fn set_serial_number(self, sn: &CertSerialNumber) -> Self
-    where
-        Self: Sized,
-    {
-        self.set_range(Self::SERIAL_NUMBER_RANGE, sn)
     }
 
     const PUB_RANGE: Range<usize>;
@@ -175,8 +163,6 @@ impl PersistIdSelfCertBuilder {
         Self(persistid_cert_tmpl::CERT_TMPL)
             .set_issuer_cn(pid)
             .set_subject_cn(pid)
-            // TODO: this can be a static value until we update the templates
-            .set_serial_number(&CertSerialNumber::default())
             .set_pub(public_key.as_bytes())
     }
 
@@ -195,8 +181,6 @@ impl PersistIdSelfCertBuilder {
 }
 
 impl CertBuilder for PersistIdSelfCertBuilder {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        persistid_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = persistid_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = persistid_cert_tmpl::SIG_RANGE;
 }
@@ -229,13 +213,8 @@ impl SubjectCnCertBuilder for PersistIdSelfCertBuilder {
 pub struct DeviceIdCertBuilder([u8; deviceid_cert_tmpl::SIZE]);
 
 impl DeviceIdCertBuilder {
-    pub fn new(
-        cert_sn: &CertSerialNumber,
-        dname_cn: &PlatformId,
-        public_key: &PublicKey,
-    ) -> Self {
+    pub fn new(dname_cn: &PlatformId, public_key: &PublicKey) -> Self {
         Self(deviceid_cert_tmpl::CERT_TMPL)
-            .set_serial_number(cert_sn)
             .set_issuer_cn(dname_cn)
             .set_pub(public_key.as_bytes())
     }
@@ -253,8 +232,6 @@ impl DeviceIdCertBuilder {
 }
 
 impl CertBuilder for DeviceIdCertBuilder {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        deviceid_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = deviceid_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = deviceid_cert_tmpl::SIG_RANGE;
 }
@@ -284,8 +261,6 @@ pub struct DeviceIdCert(
 );
 
 impl Cert for DeviceIdCert {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        deviceid_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = deviceid_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = deviceid_cert_tmpl::SIG_RANGE;
     const SIGNDATA_RANGE: Range<usize> = deviceid_cert_tmpl::SIGNDATA_RANGE;
@@ -296,13 +271,8 @@ impl Cert for DeviceIdCert {
 pub struct AliasCertBuilder([u8; alias_cert_tmpl::SIZE]);
 
 impl AliasCertBuilder {
-    pub fn new(
-        cert_sn: &CertSerialNumber,
-        public_key: &PublicKey,
-        fwid: &[u8; FWID_LENGTH],
-    ) -> Self {
+    pub fn new(public_key: &PublicKey, fwid: &[u8; FWID_LENGTH]) -> Self {
         Self(alias_cert_tmpl::CERT_TMPL)
-            .set_serial_number(cert_sn)
             .set_pub(public_key.as_bytes())
             .set_fwid(fwid)
     }
@@ -320,8 +290,6 @@ impl AliasCertBuilder {
 }
 
 impl CertBuilder for AliasCertBuilder {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        alias_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = alias_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = alias_cert_tmpl::SIG_RANGE;
 }
@@ -343,8 +311,6 @@ impl FwidCertBuilder for AliasCertBuilder {
 pub struct AliasCert(#[serde(with = "BigArray")] [u8; alias_cert_tmpl::SIZE]);
 
 impl Cert for AliasCert {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        alias_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = alias_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = alias_cert_tmpl::SIG_RANGE;
     const SIGNDATA_RANGE: Range<usize> = alias_cert_tmpl::SIGNDATA_RANGE;
@@ -359,13 +325,8 @@ impl FwidCert for AliasCert {
 pub struct SpMeasureCertBuilder([u8; spmeasure_cert_tmpl::SIZE]);
 
 impl SpMeasureCertBuilder {
-    pub fn new(
-        cert_sn: &CertSerialNumber,
-        public_key: &PublicKey,
-        fwid: &[u8; FWID_LENGTH],
-    ) -> Self {
+    pub fn new(public_key: &PublicKey, fwid: &[u8; FWID_LENGTH]) -> Self {
         Self(spmeasure_cert_tmpl::CERT_TMPL)
-            .set_serial_number(cert_sn)
             .set_pub(public_key.as_bytes())
             .set_fwid(fwid)
     }
@@ -383,8 +344,6 @@ impl SpMeasureCertBuilder {
 }
 
 impl CertBuilder for SpMeasureCertBuilder {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        spmeasure_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = spmeasure_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = spmeasure_cert_tmpl::SIG_RANGE;
 }
@@ -408,8 +367,6 @@ pub struct SpMeasureCert(
 );
 
 impl Cert for SpMeasureCert {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        spmeasure_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = spmeasure_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = spmeasure_cert_tmpl::SIG_RANGE;
     const SIGNDATA_RANGE: Range<usize> = spmeasure_cert_tmpl::SIGNDATA_RANGE;
@@ -430,13 +387,8 @@ impl FwidCert for SpMeasureCert {
 pub struct TrustQuorumDheCertBuilder([u8; trust_quorum_dhe_cert_tmpl::SIZE]);
 
 impl TrustQuorumDheCertBuilder {
-    pub fn new(
-        cert_sn: &CertSerialNumber,
-        public_key: &PublicKey,
-        fwid: &[u8; FWID_LENGTH],
-    ) -> Self {
+    pub fn new(public_key: &PublicKey, fwid: &[u8; FWID_LENGTH]) -> Self {
         Self(trust_quorum_dhe_cert_tmpl::CERT_TMPL)
-            .set_serial_number(cert_sn)
             .set_pub(public_key.as_bytes())
             .set_fwid(fwid)
     }
@@ -454,8 +406,6 @@ impl TrustQuorumDheCertBuilder {
 }
 
 impl CertBuilder for TrustQuorumDheCertBuilder {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        trust_quorum_dhe_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = trust_quorum_dhe_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = trust_quorum_dhe_cert_tmpl::SIG_RANGE;
 }
@@ -479,8 +429,6 @@ pub struct TrustQuorumDheCert(
 );
 
 impl Cert for TrustQuorumDheCert {
-    const SERIAL_NUMBER_RANGE: Range<usize> =
-        trust_quorum_dhe_cert_tmpl::SERIAL_NUMBER_RANGE;
     const PUB_RANGE: Range<usize> = trust_quorum_dhe_cert_tmpl::PUB_RANGE;
     const SIG_RANGE: Range<usize> = trust_quorum_dhe_cert_tmpl::SIG_RANGE;
     const SIGNDATA_RANGE: Range<usize> =
@@ -501,33 +449,6 @@ impl FwidCert for TrustQuorumDheCert {
 mod tests {
     use super::*;
     use core::str::FromStr;
-
-    #[test]
-    fn serial_number_from_new() {
-        let sn = CertSerialNumber::new(0x10);
-        let cert = PersistIdSelfCert([0u8; persistid_cert_tmpl::SIZE])
-            .set_serial_number(&sn);
-
-        assert_eq!(sn, cert.get_serial_number());
-    }
-
-    #[test]
-    fn issuer_sn_from_new() {
-        let sn = SerialNumber::from_str("0123456789ab").expect("SN from_str");
-        let cert = PersistIdSelfCert([0u8; persistid_cert_tmpl::SIZE])
-            .set_issuer_sn(&sn);
-
-        assert_eq!(cert.get_issuer_sn().as_bytes(), sn.as_bytes());
-    }
-
-    #[test]
-    fn subject_sn_from_new() {
-        let sn = SerialNumber::from_str("0123456789ab").expect("SN from_str");
-        let cert = PersistIdSelfCert([0u8; persistid_cert_tmpl::SIZE])
-            .set_subject_sn(&sn);
-
-        assert_eq!(cert.get_subject_sn().as_bytes(), sn.as_bytes());
-    }
 
     // Signature over CERT with issuer / subject SN & PUBKEY set according
     // to 'sign' test below.

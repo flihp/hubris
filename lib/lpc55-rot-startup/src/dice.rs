@@ -12,7 +12,7 @@ use lib_dice::{
 use lpc55_pac::Peripherals;
 use lpc55_puf::Puf;
 use rot_certs::{
-    AliasCertBuilder, CertSerialNumber, DeviceIdCertBuilder, IntermediateCert,
+    AliasCertBuilder, DeviceIdCertBuilder, IntermediateCert,
     PersistIdCert, SpMeasureCertBuilder, TrustQuorumDheCertBuilder,
 };
 use salty::{constants::SECRETKEY_SEED_LENGTH, signature::Keypair};
@@ -120,7 +120,6 @@ fn gen_deviceid_artifacts(
     let deviceid_keypair = Keypair::from(devid_okm.as_bytes());
 
     let deviceid_cert = DeviceIdCertBuilder::new(
-        &mut CertSerialNumber::default(),
         platform_id,
         &deviceid_keypair.public,
     )
@@ -141,7 +140,6 @@ fn gen_deviceid_artifacts(
 /// exchange (TQDHE).
 fn gen_alias_artifacts(
     cdi_l1: &CdiL1,
-    cert_serial_number: &mut CertSerialNumber,
     deviceid_keypair: &Keypair,
     fwid: &[u8; 32],
     handoff: &Handoff<'_>,
@@ -150,7 +148,6 @@ fn gen_alias_artifacts(
     let alias_keypair = Keypair::from(alias_okm.as_bytes());
 
     let alias_cert = AliasCertBuilder::new(
-        &cert_serial_number.next_num(),
         &alias_keypair.public,
         fwid,
     )
@@ -160,7 +157,6 @@ fn gen_alias_artifacts(
     let tqdhe_keypair = Keypair::from(tqdhe_okm.as_bytes());
 
     let tqdhe_cert = TrustQuorumDheCertBuilder::new(
-        &cert_serial_number.next_num(),
         &tqdhe_keypair.public,
         fwid,
     )
@@ -176,7 +172,6 @@ fn gen_alias_artifacts(
 /// control over the SP (the next link in the measurement chain).
 fn gen_spmeasure_artifacts(
     cdi_l1: &CdiL1,
-    cert_serial_number: &mut CertSerialNumber,
     deviceid_keypair: &Keypair,
     fwid: &[u8; 32],
     handoff: &Handoff<'_>,
@@ -185,7 +180,6 @@ fn gen_spmeasure_artifacts(
     let spmeasure_keypair = Keypair::from(spmeasure_okm.as_bytes());
 
     let spmeasure_cert = SpMeasureCertBuilder::new(
-        &cert_serial_number.next_num(),
         &spmeasure_keypair.public,
         fwid,
     )
@@ -249,11 +243,8 @@ pub fn run(
     // create CDI for layer 1 (L1) firmware (the hubris image we're booting)
     let cdi_l1 = CdiL1::new(&cdi, fwid);
 
-    let mut cert_serial_number = CertSerialNumber::default();
-
     gen_alias_artifacts(
         &cdi_l1,
-        &mut cert_serial_number,
         &deviceid_keypair,
         fwid,
         handoff,
@@ -261,7 +252,6 @@ pub fn run(
 
     gen_spmeasure_artifacts(
         &cdi_l1,
-        &mut cert_serial_number,
         &deviceid_keypair,
         fwid,
         handoff,

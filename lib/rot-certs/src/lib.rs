@@ -7,7 +7,6 @@
 use dice_mfg_msgs::SizedBlob;
 use hubpack::SerializedSize;
 use serde::{Deserialize, Serialize};
-use zerocopy::{Immutable, IntoBytes, KnownLayout};
 
 mod cert;
 pub use crate::cert::{
@@ -23,25 +22,6 @@ mod persistid_cert_tmpl;
 mod persistid_csr_tmpl;
 mod spmeasure_cert_tmpl;
 mod trust_quorum_dhe_cert_tmpl;
-
-#[repr(C)]
-#[derive(IntoBytes, Immutable, KnownLayout)]
-pub struct CertSerialNumber(u8);
-
-impl CertSerialNumber {
-    pub fn next_num(&mut self) -> Self {
-        let next = Self(self.0);
-        self.0 += 1;
-
-        next
-    }
-}
-
-impl Default for CertSerialNumber {
-    fn default() -> Self {
-        Self(1)
-    }
-}
 
 #[derive(Deserialize, Serialize, SerializedSize)]
 pub struct PersistIdCert(pub SizedBlob);
