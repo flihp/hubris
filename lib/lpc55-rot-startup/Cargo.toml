@@ -31,6 +31,7 @@ lpc55-puf = { path = "../lpc55-puf", optional = true }
 lib-dice = { path = "../dice", optional = true }
 lib-lpc55-usart = { path = "../lpc55-usart", optional = true }
 lpc55_romapi = { path = "../lpc55-romapi" }
+rot-certs.path = "../rot-certs"
 stage0-handoff = { path = "../stage0-handoff"}
 unwrap-lite = { path = "../unwrap-lite" }
 drv-lpc55-flash.path = "../../drv/lpc55-flash"

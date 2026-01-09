@@ -7,12 +7,12 @@ use core::ops::{Deref, DerefMut};
 use drv_lpc55_flash::{Flash, BYTES_PER_FLASH_PAGE};
 use hubpack::SerializedSize;
 use lib_dice::{
-    CertSerialNumber, DiceMfg, IntermediateCert, PersistIdCert, PersistIdSeed,
-    PlatformId, SeedBuf, SerialMfg,
+    CertSerialNumber, DiceMfg, PersistIdSeed, PlatformId, SeedBuf, SerialMfg,
 };
 use lib_lpc55_usart::Usart;
 use lpc55_pac::Peripherals;
 use lpc55_puf::Puf;
+use rot_certs::{IntermediateCert, PersistIdCert};
 use salty::signature::Keypair;
 use serde::{Deserialize, Serialize};
 use static_assertions as sa;

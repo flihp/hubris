@@ -6,13 +6,15 @@ use crate::Handoff;
 use core::mem;
 use drv_lpc55_flash::Flash;
 use lib_dice::{
-    AliasCertBuilder, AliasData, AliasOkm, Cdi, CdiL1, CertData,
-    CertSerialNumber, DeviceIdCertBuilder, DeviceIdOkm, IntermediateCert,
-    PersistIdCert, PlatformId, RngData, RngSeed, SeedBuf, SpMeasureCertBuilder,
-    SpMeasureData, SpMeasureOkm, TrustQuorumDheCertBuilder, TrustQuorumDheOkm,
+    AliasData, AliasOkm, Cdi, CdiL1, CertData, DeviceIdOkm, PlatformId,
+    RngData, RngSeed, SeedBuf, SpMeasureData, SpMeasureOkm, TrustQuorumDheOkm,
 };
 use lpc55_pac::Peripherals;
 use lpc55_puf::Puf;
+use rot_certs::{
+    AliasCertBuilder, CertSerialNumber, DeviceIdCertBuilder, IntermediateCert,
+    PersistIdCert, SpMeasureCertBuilder, TrustQuorumDheCertBuilder,
+};
 use salty::{constants::SECRETKEY_SEED_LENGTH, signature::Keypair};
 
 #[cfg(feature = "dice-mfg")]

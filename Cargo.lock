@@ -3770,6 +3770,7 @@ dependencies = [
  "lpc55_romapi",
  "nb 1.0.0",
  "ron",
+ "rot-certs",
  "salty",
  "serde",
  "sha3",
